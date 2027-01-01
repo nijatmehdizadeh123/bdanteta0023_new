@@ -1,4 +1,17 @@
 {
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/:path((?!api/|logos/|oficial/|estilo\\.css|robots\\.txt|sitemap\\.xml).*)",
+      "has": [
+        {
+          "type": "query",
+          "key": "gclid",
+          "value": ".{15,}"
+        }
+      ],
+      "destination": "/api/gclid?gclid=:gclid&path=/:path"
+    }
+  ]
 }
