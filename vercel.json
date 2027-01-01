@@ -1,17 +1,41 @@
 {
-  "cleanUrls": true,
-  "trailingSlash": false,
-  "rewrites": [
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/gclid.js": {
+      "includeFiles": "*.html"
+    }
+  },
+  "routes": [
     {
-      "source": "/:path((?!api/|logos/|oficial/|estilo\\.css|robots\\.txt|sitemap\\.xml).*)",
+      "src": "^/((?!api/|logos/|oficial/|estilo\\.css|robots\\.txt|sitemap\\.xml).*)$",
       "has": [
         {
           "type": "query",
           "key": "gclid",
-          "value": ".{15,}"
+          "value": "(?<gclid>.{15,})"
         }
       ],
-      "destination": "/api/gclid?gclid=:gclid&path=/:path"
+      "dest": "/api/gclid?gclid=$gclid&path=/$1"
+    },
+    { "handle": "filesystem" },
+    {
+      "src": "^/index\\.html$",
+      "headers": { "Location": "/" },
+      "status": 308
+    },
+    {
+      "src": "^/(.+)\\.html$",
+      "headers": { "Location": "/$1" },
+      "status": 308
+    },
+    {
+      "src": "^/(.+)/$",
+      "headers": { "Location": "/$1" },
+      "status": 308
+    },
+    {
+      "src": "^/((?!api/|logos/|oficial/|.*\\..*).+)$",
+      "dest": "/$1.html"
     }
   ]
 }

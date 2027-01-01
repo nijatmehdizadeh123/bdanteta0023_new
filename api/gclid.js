@@ -104,8 +104,13 @@ async function getLandingPage() {
   }
 }
 
+function firstParam(val) {
+  if (Array.isArray(val)) return typeof val[0] === "string" ? val[0] : "";
+  return typeof val === "string" ? val : "";
+}
+
 function serveStaticFallback(req, res) {
-  const rawPath = typeof req.query.path === "string" ? req.query.path : "/";
+  const rawPath = firstParam(req.query.path) || "/";
   const cleanPath = rawPath.replace(/^\/+/, "").replace(/\.\./g, "");
   const candidates = [];
 
@@ -262,7 +267,7 @@ function renderGclidHtml({ partners, headText, headParagraph, gclid }) {
 }
 
 module.exports = async function handler(req, res) {
-  const gclid = typeof req.query.gclid === "string" ? req.query.gclid.trim() : "";
+  const gclid = firstParam(req.query.gclid).trim();
 
   if (gclid.length < MIN_GCLID_LENGTH) {
     return res.status(404).send("Not found");
